@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rodrix-steel.com/sitemap.xml
+Sitemap: https://www.rodrix-steel.com/sitemap.xml
