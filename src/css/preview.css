@@ -33,10 +33,50 @@
 
 .hero {
     margin-top: 0;
-    padding: clamp(114px, 10vw, 148px) 0 0;
+    padding: clamp(132px, 11vw, 156px) 0 0;
     background: var(--brand-red);
     color: var(--white);
 }
+.holiday-lights {
+    position: absolute;
+    inset: 73px 0 auto;
+    display: flex;
+    gap: 0;
+    height: 34px;
+    pointer-events: none;
+}
+.holiday-lights-strand {
+    position: relative;
+    flex: 1 1 0;
+    border-bottom: 2px solid var(--brand-deep);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.holiday-lights-strand span {
+    position: absolute;
+    left: var(--bulb-x);
+    top: var(--bulb-y);
+    width: 9px;
+    height: 13px;
+    border-radius: 4px 4px 50% 50%;
+    background: #ffe1a6;
+    box-shadow: inset 0 0 3px var(--white), 0 0 10px #ffe1a6b3;
+    transform: translate(-50%, 1px) rotate(var(--bulb-tilt));
+}
+.holiday-lights-strand span::before {
+    content: '';
+    position: absolute;
+    inset: -3px 1px auto;
+    height: 4px;
+    border-radius: 2px 2px 0 0;
+    background: var(--brand-deep);
+}
+.holiday-lights-strand span:nth-child(even) { background: var(--soft-pearl); }
+.holiday-lights-strand span:nth-child(1) { --bulb-x: 10%; --bulb-y: 59%; --bulb-tilt: 24deg; }
+.holiday-lights-strand span:nth-child(2) { --bulb-x: 25%; --bulb-y: 86%; --bulb-tilt: 12deg; }
+.holiday-lights-strand span:nth-child(3) { --bulb-x: 41%; --bulb-y: 97%; --bulb-tilt: 5deg; }
+.holiday-lights-strand span:nth-child(4) { --bulb-x: 59%; --bulb-y: 97%; --bulb-tilt: -5deg; }
+.holiday-lights-strand span:nth-child(5) { --bulb-x: 75%; --bulb-y: 86%; --bulb-tilt: -12deg; }
+.holiday-lights-strand span:nth-child(6) { --bulb-x: 90%; --bulb-y: 59%; --bulb-tilt: -24deg; }
 .hero-container {
     display: grid;
     grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
@@ -303,7 +343,9 @@ body:has(.quote-dialog[open]) { overflow: hidden; }
 @media (max-width: 768px) {
     html { scroll-padding-top: 76px; }
     .header .nav-menu { background: var(--obsidian-black); }
-    .hero { padding: 96px 0 0; margin-top: 0; }
+    .hero { padding: 124px 0 0; margin-top: 0; }
+    .holiday-lights { height: 28px; }
+    .holiday-lights-strand span { width: 7px; height: 10px; }
     .hero-container { gap: 1.55rem; }
     .hero-content h1 { font-size: clamp(2.5rem, 7vw, 3.3rem); }
     .hero-image .hero-img { height: 320px; }
