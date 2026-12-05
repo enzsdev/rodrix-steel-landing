@@ -1,9 +1,10 @@
 import { createServer } from 'node:http';
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { categories, currentPromotion, seedProducts, validateProduct } from './catalog.mjs';
+import { openUsers } from './users.mjs';
 
 const port = Number(process.env.RODRIX_PORT || 4180);
 const origin = 'http://127.0.0.1:' + port;
@@ -14,16 +15,16 @@ mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(resolve(dataDir, 'catalog.sqlite'));
 db.exec(`
     PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 3000;
     CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS uploads (id TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL);
-    CREATE TABLE IF NOT EXISTS admin (id INTEGER PRIMARY KEY CHECK(id = 1), salt TEXT NOT NULL, hash TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY);
 `);
 
 const readProduct = db.prepare('SELECT data FROM products WHERE id = ?');
 const writeProduct = db.prepare('INSERT INTO products (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data');
 const listProducts = db.prepare('SELECT data FROM products ORDER BY rowid');
-const readAdmin = db.prepare('SELECT salt, hash FROM admin WHERE id = 1');
+const users = openUsers(db);
 const addUpload = db.prepare('INSERT INTO uploads VALUES (?, ?, ?)');
 const readUpload = db.prepare('SELECT mime, data FROM uploads WHERE id = ?');
 
@@ -85,19 +86,24 @@ function cookieToken(req) {
     return req.headers.cookie?.match(/(?:^|;\s*)rodrix_admin=([a-f0-9]{64})(?:;|$)/)?.[1];
 }
 
-function authenticated(req) {
+function sessionUser(req) {
     const token = cookieToken(req);
-    const expires = sessions.get(token);
-    if (!expires) return false;
-    if (expires > Date.now()) return true;
+    const session = sessions.get(token);
+    if (!session) return null;
+    const user = session.expires > Date.now() && users.get(session.userId);
+    if (user) return user;
     sessions.delete(token);
-    return false;
+    return null;
 }
 
-function createSession(res) {
+function invalidateSessions(userId) {
+    for (const [key, session] of sessions) if (session.userId === userId) sessions.delete(key);
+}
+
+function createSession(res, user) {
     const token = randomBytes(32).toString('hex');
-    for (const [key, expiry] of sessions) if (expiry <= Date.now()) sessions.delete(key);
-    sessions.set(token, Date.now() + sessionMs);
+    for (const [key, session] of sessions) if (session.expires <= Date.now()) sessions.delete(key);
+    sessions.set(token, { userId: user.id, expires: Date.now() + sessionMs });
     res.setHeader('Set-Cookie', 'rodrix_admin=' + token + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + sessionMs / 1000);
 }
 
@@ -132,39 +138,57 @@ async function handleApi(req, res, path) {
         })) });
     }
     if (method === 'GET' && path === '/api/admin/session') {
-        return json(res, { setup: !readAdmin.get(), authenticated: authenticated(req), categories });
+        return json(res, { user: sessionUser(req), categories });
     }
-    if (method === 'POST' && ['/api/admin/setup', '/api/admin/login'].includes(path)) {
-        const { password } = await body(req);
-        const admin = readAdmin.get();
-        if (path.endsWith('/setup')) {
-            if (admin) failure(409, 'El panel ya tiene una contraseña.');
-            if (typeof password !== 'string' || password.length < 12 || password.length > 128) failure(400, 'Usa una contraseña de 12 a 128 caracteres.');
-            const salt = randomBytes(16).toString('hex');
-            db.prepare('INSERT INTO admin VALUES (1, ?, ?)').run(salt, scryptSync(password, salt, 64).toString('hex'));
-        } else {
-            const now = Date.now();
-            failedLogins = failedLogins.filter(attempt => attempt > now - 15 * 60 * 1000);
-            if (failedLogins.length >= 8) failure(429, 'Demasiados intentos. Vuelve a probar en unos minutos.');
-            if (!admin || typeof password !== 'string' || password.length > 128 ||
-                !timingSafeEqual(scryptSync(password, admin.salt, 64), Buffer.from(admin.hash, 'hex'))) {
-                failedLogins.push(now);
-                failure(401, 'La contraseña no coincide.');
-            }
-            failedLogins = [];
+    if (method === 'POST' && path === '/api/admin/login') {
+        const { username, password } = await body(req);
+        const now = Date.now();
+        failedLogins = failedLogins.filter(attempt => attempt > now - 15 * 60 * 1000);
+        if (failedLogins.length >= 8) failure(429, 'Demasiados intentos. Vuelve a probar en unos minutos.');
+        const user = users.verify(username, password);
+        if (!user) {
+            failedLogins.push(now);
+            failure(401, 'El usuario o la contraseña no coinciden.');
         }
-        createSession(res);
-        return json(res, { authenticated: true });
+        failedLogins = [];
+        sessions.delete(cookieToken(req));
+        createSession(res, user);
+        return json(res, { user });
     }
-    if (!authenticated(req)) failure(401, 'Inicia sesión para administrar el catálogo.');
+    const user = sessionUser(req);
+    if (!user) failure(401, 'Inicia sesión para administrar el catálogo.');
     if (method === 'POST' && path === '/api/admin/logout') {
         sessions.delete(cookieToken(req));
         res.setHeader('Set-Cookie', 'rodrix_admin=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
         return json(res, {});
     }
+    if (method === 'POST' && path === '/api/admin/password') {
+        const { current, next } = await body(req);
+        if (!sessionUser(req)) failure(401, 'La sesión ya no está activa.');
+        users.changePassword(user.id, current, next);
+        invalidateSessions(user.id);
+        createSession(res, user);
+        return json(res, {});
+    }
+    if (path === '/api/admin/users' || path === '/api/admin/users/remove') {
+        if (user.role !== 'superadmin') failure(403, 'Solo un superadministrador puede gestionar usuarios.');
+        if (method === 'GET' && path === '/api/admin/users') return json(res, { users: users.list() });
+        if (method === 'POST') {
+            const data = await body(req);
+            const actor = sessionUser(req);
+            if (actor?.role !== 'superadmin') failure(403, 'La sesión de superadministración ya no está activa.');
+            if (path.endsWith('/remove')) {
+                users.remove(data.id, actor);
+                invalidateSessions(data.id);
+                return json(res, {});
+            }
+            return json(res, { user: users.create(data.username, data.password, data.role) }, 201);
+        }
+    }
     if (method === 'GET' && path === '/api/admin/products') return json(res, { products: allProducts() });
     if (method === 'POST' && path === '/api/admin/products') {
         const data = await body(req);
+        if (!sessionUser(req)) failure(401, 'La sesión ya no está activa.');
         const row = typeof data.id === 'string' ? readProduct.get(data.id) : null;
         if (data.id && !row) failure(404, 'No se encontró el producto.');
         const previous = row && JSON.parse(row.data);
@@ -194,7 +218,7 @@ const server = createServer(async (req, res) => {
         if (path.startsWith('/api/')) return await handleApi(req, res, path);
         if (!['GET', 'HEAD'].includes(req.method)) failure(405, 'Método no admitido.');
         if (path.startsWith('/media/')) {
-            const visible = authenticated(req) || allProducts().some(p => p.state === 'published' && [p.image, p.pdf].includes(path));
+            const visible = sessionUser(req) || allProducts().some(p => p.state === 'published' && [p.image, p.pdf].includes(path));
             const file = visible && readUpload.get(path.slice(7));
             if (!file) failure(404, 'Archivo no disponible.');
             res.writeHead(200, {

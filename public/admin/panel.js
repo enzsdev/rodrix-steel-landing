@@ -7,7 +7,10 @@ const states = { draft: 'Borrador', published: 'Publicado', hidden: 'Oculto' };
 let products = [];
 let categories = {};
 let selected = null;
-let settingUp = false;
+const roles = { superadmin: 'Superadministrador', editor: 'Editor de catálogo' };
+const navigation = [...document.querySelectorAll('[data-view]')];
+let signedUser;
+let removeTarget;
 let photoUrl;
 
 function node(tag, text, className) {
@@ -29,33 +32,51 @@ async function api(path, payload) {
     });
     const data = await response.json();
     if (!response.ok) {
-        if (response.status === 401 && path === 'products') showAccess(false);
+        if (response.status === 401 && path !== 'login') showAccess();
         throw new Error(data.error);
     }
     return data;
 }
 
-function showAccess(setup) {
-    settingUp = setup;
+function showAccess() {
+    signedUser = null;
     get('access').hidden = false;
-    get('dashboard').hidden = true;
-    get('logout').hidden = true;
-    get('access-title').textContent = setup ? 'Configura el panel de pruebas' : 'Acceso al catálogo';
-    get('access-description').textContent = setup
-        ? 'Crea una contraseña de al menos 12 caracteres para este panel local.'
-        : 'Ingresa tu contraseña para administrar los productos.';
-    access.elements.password.minLength = setup ? 12 : 0;
-    access.elements.password.autocomplete = setup ? 'new-password' : 'current-password';
-    get('access-submit').textContent = setup ? 'Crear acceso' : 'Entrar al panel';
+    get('admin-layout').hidden = true;
+    get('user-dialog').close();
+    get('remove-dialog').close();
+    access.elements.password.type = 'password';
+    get('toggle-password').textContent = 'Mostrar';
+    access.reset();
 }
 
-async function openDashboard() {
+async function openDashboard(user) {
+    signedUser = user;
     products = (await api('products')).products;
     get('access').hidden = true;
-    get('dashboard').hidden = false;
-    get('logout').hidden = false;
+    get('admin-layout').hidden = false;
+    get('signed-user').textContent = user.username;
+    get('signed-role').textContent = roles[user.role];
+    get('account-initials').textContent = user.username.slice(0, 2).toUpperCase();
+    document.querySelector('[data-view=users]').hidden = user.role !== 'superadmin';
     field('category').replaceChildren(...Object.entries(categories).map(([key, name]) => new Option(name, key)));
     renderList();
+    showView('dashboard', false);
+}
+
+function showView(view, focus = true) {
+    for (const button of navigation) {
+        const active = button.dataset.view === view;
+        get(button.dataset.view).hidden = !active;
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    }
+    if (focus) get(view).querySelector('h1').focus();
+}
+
+function pill(label, state) {
+    const badge = node('span', label, 'pill');
+    badge.dataset.state = state;
+    return badge;
 }
 
 function renderList() {
@@ -64,6 +85,11 @@ function renderList() {
     const visible = products.filter(product => (!state || product.state === state)
         && (product.name + ' ' + product.brand).toLocaleLowerCase('es').includes(query));
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(new Date());
+    const active = product => product.state === 'published' && product.promotion.enabled &&
+        today >= product.promotion.start && today <= product.promotion.end;
+    get('summary-published').textContent = products.filter(product => product.state === 'published').length;
+    get('summary-draft').textContent = products.filter(product => product.state === 'draft').length;
+    get('summary-promotions').textContent = products.filter(active).length;
     listing.replaceChildren();
     get('list-count').textContent = visible.length + (visible.length === 1 ? ' producto' : ' productos');
     if (!visible.length) listing.append(node('li', 'No hay productos que coincidan con los filtros.', 'muted'));
@@ -79,14 +105,16 @@ function renderList() {
             photo.loading = 'lazy';
         }
         const description = node('div');
-        description.append(node('strong', product.name), node('span', categories[product.category] + ' · ' + states[product.state]));
+        description.append(node('strong', product.name), node('small', categories[product.category]));
+        const badges = node('span', '', 'row-status');
+        badges.append(pill(states[product.state], product.state));
         if (product.promotion.enabled) {
             const label = today < product.promotion.start ? 'Promoción programada'
                 : today > product.promotion.end ? 'Promoción vencida'
                 : product.state === 'published' ? 'Promoción activa' : 'Promoción sin publicar';
-            description.append(node('div', label, 'active-promotion'));
+            badges.append(pill(label, active(product) ? 'promotion' : 'draft'));
         }
-        button.append(photo, description);
+        button.append(photo, description, badges);
         button.addEventListener('click', () => openEditor(product));
         item.append(button);
         listing.append(item);
@@ -166,13 +194,13 @@ access.addEventListener('submit', async event => {
     event.preventDefault();
     const button = get('access-submit');
     button.disabled = true;
-    inform('notice');
+    inform('access-error');
     try {
-        await api(settingUp ? 'setup' : 'login', { password: access.elements.password.value });
+        const { user } = await api('login', Object.fromEntries(new FormData(access)));
         access.reset();
-        await openDashboard();
+        await openDashboard(user);
     } catch (error) {
-        inform('notice', error.message);
+        inform('access-error', error.message);
     } finally {
         button.disabled = false;
     }
@@ -207,6 +235,12 @@ form.addEventListener('submit', async event => {
 });
 
 get('new-product').addEventListener('click', () => openEditor());
+get('close-editor').addEventListener('click', () => {
+    selected = null;
+    get('editor').hidden = true;
+    renderList();
+    get('new-product').focus();
+});
 get('duplicate').addEventListener('click', () => openEditor(selected, true));
 get('search').addEventListener('input', renderList);
 get('filter-state').addEventListener('change', renderList);
@@ -221,17 +255,139 @@ get('logout').addEventListener('click', async () => {
         products = [];
         get('editor').hidden = true;
         listing.replaceChildren();
-        showAccess(false);
+        get('user-list').replaceChildren();
+        get('password-form').reset();
+        for (const id of ['account-message', 'users-message', 'access-error', 'notice']) inform(id);
+        showAccess();
+        access.elements.username.focus();
     } catch (error) {
         inform('notice', error.message);
+    }
+});
+
+get('toggle-password').addEventListener('click', event => {
+    const field = access.elements.password;
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    event.currentTarget.textContent = show ? 'Ocultar' : 'Mostrar';
+});
+
+async function reloadUsers() {
+    const { users } = await api('users');
+    const list = get('user-list');
+    list.replaceChildren();
+    for (const user of users) {
+        const row = node('li', '', 'user-row');
+        row.append(node('strong', user.username), pill(roles[user.role], user.role));
+        if (user.id === signedUser?.id) {
+            row.append(node('small', 'Tu cuenta', 'muted'));
+        } else {
+            const remove = node('button', 'Eliminar');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', 'Eliminar a ' + user.username);
+            remove.addEventListener('click', () => {
+                removeTarget = user;
+                inform('remove-error');
+                get('remove-description').textContent = 'La cuenta de ' + user.username + ' perderá el acceso al panel y se cerrarán sus sesiones.';
+                get('remove-dialog').showModal();
+            });
+            row.append(remove);
+        }
+        list.append(row);
+    }
+}
+
+for (const button of navigation) {
+    button.addEventListener('click', async () => {
+        const view = button.dataset.view;
+        showView(view);
+        if (view !== 'users') return;
+        try {
+            await reloadUsers();
+        } catch (error) {
+            inform('users-message', error.message);
+        }
+    });
+}
+
+const userForm = get('user-form');
+function describeRole() {
+    get('role-help').textContent = userForm.elements.role.value === 'superadmin'
+        ? 'Puede editar el catálogo y gestionar cuentas de acceso.'
+        : 'Puede editar productos y promociones.';
+}
+userForm.elements.role.addEventListener('change', describeRole);
+get('new-user').addEventListener('click', () => {
+    userForm.reset();
+    describeRole();
+    inform('user-dialog-error');
+    get('user-dialog').showModal();
+});
+get('cancel-create-user').addEventListener('click', () => get('user-dialog').close());
+get('cancel-remove-user').addEventListener('click', () => get('remove-dialog').close());
+
+userForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = userForm.querySelector('button[type=submit], button.primary');
+    button.disabled = true;
+    inform('user-dialog-error');
+    try {
+        const { user } = await api('users', Object.fromEntries(new FormData(userForm)));
+        userForm.reset();
+        get('user-dialog').close();
+        inform('users-message', 'Se creó la cuenta de ' + user.username + '.');
+        await reloadUsers();
+    } catch (error) {
+        inform(get('user-dialog').open ? 'user-dialog-error' : 'users-message', error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+get('remove-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!removeTarget) return;
+    const button = event.currentTarget.querySelector('.danger');
+    const user = removeTarget;
+    button.disabled = true;
+    inform('remove-error');
+    try {
+        await api('users/remove', { id: user.id });
+        get('remove-dialog').close();
+        inform('users-message', 'Se eliminó la cuenta de ' + user.username + '.');
+        await reloadUsers();
+        get('new-user').focus();
+    } catch (error) {
+        inform(get('remove-dialog').open ? 'remove-error' : 'users-message', error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+get('password-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const passwordForm = event.currentTarget;
+    const { current, next, confirmation } = Object.fromEntries(new FormData(passwordForm));
+    if (next !== confirmation) return inform('account-message', 'Las contraseñas nuevas deben coincidir.');
+    const button = passwordForm.querySelector('.primary');
+    button.disabled = true;
+    inform('account-message');
+    try {
+        await api('password', { current, next });
+        passwordForm.reset();
+        inform('account-message', 'Contraseña actualizada. Se cerraron tus otras sesiones.');
+    } catch (error) {
+        inform('account-message', error.message);
+    } finally {
+        button.disabled = false;
     }
 });
 
 try {
     const session = await api('session');
     categories = session.categories;
-    if (session.authenticated) await openDashboard();
-    else showAccess(session.setup);
+    if (session.user) await openDashboard(session.user);
+    else showAccess();
 } catch {
     inform('notice', 'No se pudo conectar al panel. Inicia la vista previa con el servidor local de catálogo.');
 }
