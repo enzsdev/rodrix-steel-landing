@@ -1,17 +1,15 @@
 import { defineConfig } from 'vite';
 
-import { cloudflare } from "@cloudflare/vite-plugin";
-
 export default defineConfig({
-  plugins: [cloudflare()],
   server: {
-    port: 3000,
-    open: true,
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.rodrix/**', '**/*.sqlite*'],
+    },
   },
   build: {
     outDir: 'dist',
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         assetFileNames: 'assets/[name].[hash].[ext]',
         chunkFileNames: 'js/[name].[hash].js',

@@ -1,0 +1,11 @@
+@font-face {
+    font-family: Inter;
+    src: url('./inter-latin-wght-normal.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+@font-face { font-family: Barlow; src: url('./barlow-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Barlow; src: url('./barlow-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Barlow; src: url('./barlow-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Barlow; src: url('./barlow-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Barlow; src: url('./barlow-latin-900-normal.woff2') format('woff2'); font-weight: 900; font-display: swap; }

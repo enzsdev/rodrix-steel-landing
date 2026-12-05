@@ -1,0 +1,36 @@
+:root { color-scheme: light; font: 100%/1.55 Inter, Arial, sans-serif; color: #202023; background: #fff; }
+* { box-sizing: border-box; }
+body, figure, h1, dl, dd, p { margin: 0; }
+a { color: #9d1232; text-underline-offset: .2em; font-weight: 650; }
+a:focus-visible { outline: 3px solid #b11639; outline-offset: 4px; }
+header { border-top: 4px solid #ff0035; background: #161616; color: white; }
+header > div, main, footer { width: min(1160px, 90%); margin-inline: auto; }
+header > div { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 16px; }
+header img { object-fit: contain; vertical-align: middle; max-width: 36vw; }
+header a, nav a { color: inherit; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 2rem 0; color: #505055; font-size: .88rem; }
+nav span { color: #8b8b8e; }
+article { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 6vw, 90px); align-items: start; padding-block: .5rem 4.5rem; overflow-wrap: anywhere; }
+article:not(:has(figure)) { grid-template-columns: minmax(0, 44rem); }
+figure { display: grid; place-items: center; background: #f4f4f5; border-radius: 16px; padding: clamp(16px, 4vw, 50px); }
+figure img { width: 100%; height: auto; aspect-ratio: 1.16; object-fit: contain; mix-blend-mode: multiply; }
+.category { color: #9d1232; font-weight: 700; margin: 0 0 .5rem; }
+h1 { font: 800 clamp(2.5rem, 5.3vw, 4.75rem)/.99 Barlow, Arial, sans-serif; letter-spacing: -.03em; }
+.description { margin: 1.2rem 0; color: #47474c; }
+.price { display: flex; gap: .55rem; align-items: baseline; flex-wrap: wrap; margin-block: 1.4rem 1rem; }
+.price strong { font-size: 1.4rem; }
+.price span { color: #941333; font-weight: 700; }
+.action { display: inline-block; background: #b10f37; color: white; padding: .8em 1.3em; border-radius: 6px; text-decoration: none; }
+.action:hover { background: #84102c; }
+dl { margin-top: 2.2rem; }
+dl div { display: grid; grid-template-columns: minmax(7.2rem, 34%) 1fr; gap: 1rem; border-top: 1px solid #ddd; padding: .7rem 0; }
+dt { color: #57575c; }
+.pdf { display: inline-block; margin-top: 1.3rem; }
+footer { border-top: 1px solid #ddd; padding-block: 1.5rem; font-size: .9rem; color: #555; }
+.missing { margin-block: 12vh; display: grid; gap: 1.25rem; justify-items: start; }
+.missing img { background: #161616; padding: .45rem; border-radius: 6px; }
+@media (max-width: 700px) {
+    article { grid-template-columns: minmax(0, 1fr); }
+    nav { margin-block: 1.25rem; }
+    figure img { max-height: 270px; }
+}

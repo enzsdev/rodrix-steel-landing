@@ -1,10 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not exist "dist\index.html" (
-    call npm.cmd run build
-    if errorlevel 1 goto failed
-)
+call npm.cmd run build
+if errorlevel 1 goto failed
 echo Catalogo: http://127.0.0.1:4180/
 echo Panel de productos: http://127.0.0.1:4180/admin/
 node server/preview.mjs

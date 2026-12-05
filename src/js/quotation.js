@@ -4,7 +4,7 @@ function variantKey(id, variant) {
     return id + '::' + variant;
 }
 
-export function initQuotation(publicProducts) {
+export function initQuotation(refreshCatalog) {
     const storageKey = 'rodrix-cotizacion-v1';
     const whatsapp = 'https://wa.me/51949832668';
     const dialog = document.querySelector('#quote-dialog');
@@ -20,7 +20,19 @@ export function initQuotation(publicProducts) {
     const products = new Map();
     const cardFeedback = new Map();
     const selection = new Map();
+    const emptyMessage = empty.textContent;
+    let savedEntries = [];
+    try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+        if (Array.isArray(stored)) savedEntries = stored.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string');
+    } catch {
+        // The quote remains usable without local storage.
+    }
     let opener;
+    let initialized = false;
+    let submitting = false;
+    let dialogSession = 0;
+    let selectionNotice = '';
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -41,68 +53,106 @@ export function initQuotation(publicProducts) {
         return field;
     }
 
-    document.querySelectorAll('[data-product]').forEach(card => {
-        const id = card.dataset.product;
-        const name = card.querySelector('h3').textContent.trim();
-        const unit = card.dataset.unit;
-        const product = publicProducts.get(id);
-        products.set(id, { name, unit, product });
+    function unitPrice(product) {
+        if (product.promotion) return product.promotion.label + ': ' + soles(product.promotion.price);
+        if (product.price == null) return '';
+        return (product.priceMode === 'from' ? 'Desde ' : '') + soles(product.price);
+    }
 
-        const controls = element('form', '', 'product-quantity');
-        const label = element('label', 'Cantidad (' + unit + ')');
-        const quantity = quantityInput(1, 'Cantidad de ' + name + ' en ' + unit);
-        label.append(quantity);
-        const add = element('button', 'Agregar', 'btn btn-add');
-        add.type = 'submit';
-        add.setAttribute('aria-label', 'Agregar ' + name + ' a la cotización');
-        const feedback = element('p', '', 'product-selection');
-        feedback.hidden = true;
-        cardFeedback.set(id, feedback);
-        let variant;
-        if (product?.variants.length) {
-            const variantLabel = element('label', 'Medida o presentación', 'product-variant');
-            variant = element('select');
-            variant.required = true;
-            variant.setAttribute('aria-label', 'Medida o presentación de ' + name);
-            variant.append(new Option('Elige una opción', ''));
-            for (const option of product.variants) {
-                variant.append(new Option(option, option));
-                products.set(variantKey(id, option), { name, unit, product, variant: option });
-            }
-            variant.addEventListener('change', () => quantity.setCustomValidity(''));
-            variantLabel.append(variant);
-            controls.append(variantLabel);
-        }
-        controls.append(label, add, feedback);
-        card.querySelector('.btn-cart').replaceWith(controls);
+    function validItem(id) {
+        const entry = products.get(id);
+        return entry && (entry.variant || !entry.product.variants.length);
+    }
 
-        controls.addEventListener('submit', event => {
-            event.preventDefault();
-            const key = variant ? variantKey(id, variant.value) : id;
-            const saved = selection.get(key);
-            const total = Number(quantity.value) + (saved?.quantity ?? 0);
-            if (total > Number(quantity.max)) {
-                quantity.setCustomValidity('La cantidad total supera el máximo para este producto.');
-                quantity.reportValidity();
-                return;
+    function setProducts(catalog) {
+        const previous = new Map(products);
+        products.clear();
+        cardFeedback.clear();
+        const published = new Map(catalog.map(product => [product.id, product]));
+        document.querySelectorAll('#products-grid [data-product]').forEach(card => {
+            const id = card.dataset.product;
+            const name = card.querySelector('h3').textContent.trim();
+            const unit = card.dataset.unit;
+            const product = published.get(id);
+            products.set(id, { name, unit, product });
+
+            const controls = element('form', '', 'product-quantity');
+            const label = element('label', 'Cantidad (' + unit + ')');
+            const quantity = quantityInput(1, 'Cantidad de ' + name + ' en ' + unit);
+            label.append(quantity);
+            const add = element('button', 'Agregar', 'btn btn-add');
+            add.type = 'submit';
+            add.setAttribute('aria-label', 'Agregar ' + name + ' a la cotización');
+            const feedback = element('p', '', 'product-selection');
+            feedback.hidden = true;
+            cardFeedback.set(id, feedback);
+            let variant;
+            if (product.variants.length) {
+                const variantLabel = element('label', 'Medida o presentación', 'product-variant');
+                variant = element('select');
+                variant.required = true;
+                variant.setAttribute('aria-label', 'Medida o presentación de ' + name);
+                variant.append(new Option('Elige una opción', ''));
+                for (const option of product.variants) {
+                    variant.append(new Option(option, option));
+                    products.set(variantKey(id, option), { name, unit, product, variant: option });
+                }
+                variant.addEventListener('change', () => quantity.setCustomValidity(''));
+                variantLabel.append(variant);
+                controls.append(variantLabel);
             }
-            selection.set(key, { quantity: total, detail: saved?.detail ?? '' });
-            saveSelection();
-            render();
-            status.textContent = name + ' en la cotización: ' + total + ' ' + unit + '.';
+            controls.append(label, add, feedback);
+            card.querySelector('.btn-cart').replaceWith(controls);
+
+            controls.addEventListener('submit', event => {
+                event.preventDefault();
+                const key = variant ? variantKey(id, variant.value) : id;
+                const saved = selection.get(key);
+                const total = Number(quantity.value) + (saved?.quantity ?? 0);
+                if (total > Number(quantity.max)) {
+                    quantity.setCustomValidity('La cantidad total supera el máximo para este producto.');
+                    quantity.reportValidity();
+                    return;
+                }
+                selection.set(key, { quantity: total, detail: saved?.detail ?? '' });
+                saveSelection();
+                render();
+                status.textContent = name + ' en la cotización: ' + total + ' ' + unit + '.';
+            });
+            quantity.addEventListener('input', () => quantity.setCustomValidity(''));
         });
-        quantity.addEventListener('input', () => quantity.setCustomValidity(''));
-    });
 
-    try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-        for (const [id, entry] of saved) {
-            if (products.has(id) && Number.isInteger(entry?.quantity) && entry.quantity > 0 && entry.quantity <= 999999) {
-                selection.set(id, { quantity: entry.quantity, detail: String(entry.detail ?? '').slice(0, 100) });
+        const changes = [];
+        if (!initialized) {
+            initialized = true;
+            for (const [id, entry] of savedEntries) {
+                if (!validItem(id)) {
+                    changes.push('Un producto o presentación de tu lista guardada ya no está disponible.');
+                } else if (Number.isInteger(entry?.quantity) && entry.quantity > 0 && entry.quantity <= 999999) {
+                    selection.set(id, { quantity: entry.quantity, detail: String(entry.detail ?? '').slice(0, 100) });
+                }
+            }
+            savedEntries = [];
+        } else {
+            for (const id of selection.keys()) {
+                const before = previous.get(id);
+                const after = products.get(id);
+                const label = [before.name, before.variant].filter(Boolean).join(' · ');
+                if (!validItem(id)) {
+                    changes.push(label + ' ya no está disponible y se retiró de tu lista.');
+                    selection.delete(id);
+                } else if (before.name !== after.name || before.unit !== after.unit
+                    || unitPrice(before.product) !== unitPrice(after.product)) {
+                    changes.push('Se actualizaron los datos de ' + label + '.');
+                }
             }
         }
-    } catch {
-        // The quote remains usable when local storage is unavailable.
+        if (changes.length) {
+            saveSelection();
+            selectionNotice = [...new Set(changes)].join(' ') + ' Revisa tu cotización antes de continuar.';
+        }
+        render();
+        return changes;
     }
 
     function saveSelection() {
@@ -120,9 +170,9 @@ export function initQuotation(publicProducts) {
             const product = products.get(id);
             const detail = entry.detail.trim();
             const options = [product.variant, detail].filter(Boolean).join(', ');
-            const offer = product.product?.promotion;
-            const promo = offer ? ' [' + offer.label + ': ' + soles(offer.price) + ' por unidad de venta]' : '';
-            return '• ' + product.name + ' — ' + entry.quantity + ' ' + product.unit + (options ? ' (' + options + ')' : '') + promo;
+            const price = unitPrice(product.product);
+            const priceNote = price ? ' [' + price + ' por unidad de venta]' : '';
+            return '• ' + product.name + ' — ' + entry.quantity + ' ' + product.unit + (options ? ' (' + options + ')' : '') + priceNote;
         });
         const context = [
             field('kind') && 'Tipo de pedido: ' + field('kind'),
@@ -143,11 +193,14 @@ export function initQuotation(publicProducts) {
         district.required = delivery;
         districtLabel.textContent = delivery ? '(requerido)' : '(opcional)';
         preview.textContent = message();
-        error.hidden = true;
+        error.textContent = selectionNotice;
+        error.hidden = !selectionNotice;
     }
 
     function render() {
         items.replaceChildren();
+        empty.textContent = !initialized && savedEntries.length
+            ? 'Tienes una lista guardada. Necesitamos cargar el catálogo para mostrar sus productos.' : emptyMessage;
         empty.hidden = selection.size > 0;
         counts.forEach(count => { count.textContent = String(selection.size); });
         for (const [id, feedback] of cardFeedback) {
@@ -158,9 +211,13 @@ export function initQuotation(publicProducts) {
         }
 
         for (const [id, entry] of selection) {
-            const { name, unit, variant } = products.get(id);
+            const { name, unit, variant, product } = products.get(id);
             const item = element('li', '', 'quote-item');
             const title = element('strong', name + (variant ? ' · ' + variant : ''));
+            const heading = element('div', '', 'quote-item-heading');
+            heading.append(title);
+            const price = unitPrice(product);
+            if (price) heading.append(element('small', price + ' por unidad de venta', 'quote-item-price'));
             const quantityLabel = element('label', 'Cantidad (' + unit + ')');
             const quantity = quantityInput(entry.quantity, 'Cantidad de ' + title.textContent + ' en ' + unit);
             quantityLabel.append(quantity);
@@ -174,7 +231,7 @@ export function initQuotation(publicProducts) {
             const remove = element('button', 'Quitar', 'quote-remove');
             remove.type = 'button';
             remove.setAttribute('aria-label', 'Quitar ' + title.textContent);
-            item.append(title, quantityLabel, detailLabel, remove);
+            item.append(heading, quantityLabel, detailLabel, remove);
             items.append(item);
             quantity.setAttribute('form', form.id);
             quantity.addEventListener('input', () => {
@@ -206,6 +263,7 @@ export function initQuotation(publicProducts) {
             opener = button;
             if (button.hasAttribute('data-volume')) form.elements.kind.value = 'Compra por volumen';
             render();
+            dialogSession++;
             dialog.showModal();
             dialog.scrollTop = 0;
         });
@@ -219,9 +277,10 @@ export function initQuotation(publicProducts) {
         dialog.returnValue = '';
     });
     form.addEventListener('input', updatePreview);
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (!selection.size && !form.elements.notes.value.trim()) {
+        const restoring = !initialized && savedEntries.length > 0;
+        if (!selection.size && !restoring && !form.elements.notes.value.trim()) {
             error.textContent = 'Agrega un producto o escribe tu lista de materiales.';
             error.hidden = false;
             form.elements.notes.focus();
@@ -233,8 +292,36 @@ export function initQuotation(publicProducts) {
             district.focus();
             return;
         }
+        if (submitting) return;
+        const session = dialogSession;
+        if (selection.size || restoring) {
+            submitting = true;
+            const submit = form.querySelector('button[type=submit]');
+            submit.disabled = true;
+            form.setAttribute('aria-busy', 'true');
+            try {
+                const changes = await refreshCatalog();
+                if (!dialog.open || session !== dialogSession || changes.length || restoring || !form.reportValidity()) return;
+            } catch {
+                selectionNotice = 'No se pudieron verificar los productos ni sus precios. Tu lista se conserva. Vuelve a intentar.';
+                error.textContent = selectionNotice;
+                error.hidden = false;
+                return;
+            } finally {
+                submitting = false;
+                submit.disabled = false;
+                form.removeAttribute('aria-busy');
+            }
+        }
+        if (!selection.size && !form.elements.notes.value.trim()) return;
+        if (district.required && !district.value.trim()) {
+            district.focus();
+            return;
+        }
+        selectionNotice = '';
         window.location.assign(whatsapp + '?text=' + encodeURIComponent(message()));
     });
 
     render();
+    return setProducts;
 }

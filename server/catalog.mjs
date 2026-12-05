@@ -7,6 +7,16 @@ export const categories = {
 
 export const seedProducts = JSON.parse(readFileSync(new URL('./products.json', import.meta.url), 'utf8'));
 
+const legacyImages = new Map(seedProducts
+    .filter(product => !product.image.endsWith('pasta-mural-referencial.webp'))
+    .map(product => [product.image.replace(/\.webp$/, '.svg'), product.image]));
+
+export function parseStoredProduct(json) {
+    const product = JSON.parse(json);
+    product.image = legacyImages.get(product.image) ?? product.image;
+    return product;
+}
+
 export function limaDate(now = new Date()) {
     const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit',

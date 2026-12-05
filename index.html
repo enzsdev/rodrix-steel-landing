@@ -8,25 +8,27 @@
     <meta name="description" content="Cotiza acero, cemento y materiales de construcción al por mayor y menor. Entrega a obra en Juliaca y despachos programados al sur del Perú.">
     <link rel="canonical" href="https://www.rodrix-steel.com/">
     <meta name="robots" content="noindex">
-    <meta name="keywords" content="Ferreteria en Juliaca, Ferreteria en Puno, materiales de construccion sur del peru, acero arequipa juliaca, cemento yura puno, ferreteria sur del peru">
-    <!-- Security Headers -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data:;">
-    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_PE">
+    <meta property="og:title" content="Materiales de construcción en Juliaca y Puno | Rodrix Steel">
+    <meta property="og:description" content="Arma tu cotización de acero, cemento y ferretería con entrega a obra en Juliaca.">
+    <meta property="og:url" content="https://www.rodrix-steel.com/">
+    <meta property="og:image" content="https://www.rodrix-steel.com/images/portada-navidad.webp">
     
-    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+    <link rel="preload" href="/type/barlow-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="/src/js/main.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/type/rodrix.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#productos">Saltar al catálogo</a>
     <!-- Header -->
     <header class="header">
         <nav class="navbar">
             <div class="nav-container">
                 <div class="nav-logo">
-                    <a href="#inicio"><img src="images/Rodrix-LOGO.svg" alt="Rodrix Steel Logo" class="logo-img"></a>
+                    <a href="#inicio"><img src="/images/Rodrix-LOGO.webp" width="190" height="65" alt="Rodrix Steel, inicio" class="logo-img"></a>
                 </div>
                 <ul class="nav-menu" id="nav-menu">
                     <li class="nav-item">
@@ -62,6 +64,7 @@
 
     <main>
     <section id="inicio" class="hero">
+        <div class="hero-stage">
         <div class="holiday-lights" aria-hidden="true">
             <div class="holiday-lights-strand">
                 <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -72,24 +75,28 @@
         </div>
         <div class="hero-container">
             <div class="hero-content">
-                <p class="hero-campaign"><i class="fas fa-star" aria-hidden="true"></i> Navidad Rodrix Steel</p>
+                <p class="hero-campaign"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#star"></use></svg> Navidad Rodrix Steel</p>
                 <h1>Materiales de construcción con entrega a obra</h1>
                 <p class="hero-description">Este diciembre, cotiza acero, cemento y ferretería al por mayor y menor, con entrega a obra en Juliaca y despachos programados al sur del Perú.</p>
                 <div class="hero-buttons">
+                    <a href="#productos" class="btn btn-primary">Ver catálogo <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#arrow-right"></use></svg></a>
                     <button type="button" class="btn btn-quote" data-open-quote>
-                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Cotizar por WhatsApp
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg> Cotizar por WhatsApp
                     </button>
-                    <a href="#productos" class="btn btn-catalog">Ver catálogo</a>
                 </div>
             </div>
             <figure class="hero-image">
-                <img src="images/portada-navidad.webp" srcset="images/portada-navidad-720.webp 720w, images/portada-navidad.webp 1440w" sizes="(max-width: 640px) 90vw, 50vw" width="1440" height="1080" alt="Obrero con casco en un almacén de materiales decorado con luces y un árbol de Navidad" class="hero-img" fetchpriority="high">
+                <picture>
+                    <source media="(max-width: 740px)" srcset="/images/portada-navidad-720.webp">
+                    <img src="/images/portada-navidad.webp" srcset="/images/portada-navidad-720.webp 720w, /images/portada-navidad.webp 1440w" sizes="52vw" width="1440" height="1080" alt="Obrero con casco en un almacén de materiales decorado con luces y un árbol de Navidad" class="hero-img" fetchpriority="high">
+                </picture>
             </figure>
         </div>
+        </div>
         <ul class="hero-benefits container" aria-label="Servicios de Rodrix Steel">
-            <li><i class="fas fa-truck" aria-hidden="true"></i><span><strong>Entrega con flota propia</strong><small>Despacho a obra y almacén</small></span></li>
-            <li><i class="fas fa-cut" aria-hidden="true"></i><span><strong>Corte y doblado de fierro</strong><small>Según las medidas de tu proyecto</small></span></li>
-            <li><i class="fas fa-layer-group" aria-hidden="true"></i><span><strong>Pedidos por volumen</strong><small>Atención a constructoras y obras</small></span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#truck"></use></svg><span><strong>Entrega con flota propia</strong><small>Despacho a obra y almacén</small></span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#cut"></use></svg><span><strong>Corte y doblado de fierro</strong><small>Según las medidas de tu proyecto</small></span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#layer-group"></use></svg><span><strong>Pedidos por volumen</strong><small>Atención a constructoras y obras</small></span></li>
         </ul>
     </section>
 
@@ -118,317 +125,10 @@
             </div>
             <p class="visually-hidden" id="quote-status" role="status"></p>
 
-            <!-- Products Grid -->
-            <div class="products-grid" id="products-grid">
-                <article class="product-card" data-product="acero-corrugado" data-unit="barras" data-category="acero">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Barras de Acero.svg" alt="Barras de Acero">
-                    </div>
-                    <div class="product-info">
-                        <h3>Barras de Acero Corrugado</h3>
-                        <p>Barras corrugadas para refuerzo de concreto.</p>
-                        <p class="product-spec">Diámetro y marca a confirmar</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Estoy%20buscando%20Barras%20de%20Acero%20Corrugado%20para%20mi%20obra.%20%C2%BFMe%20podr%C3%ADan%20compartir%20medidas%20disponibles%20y%20precios%20por%20mayor%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="cemento-frontera" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Frontera.svg" alt="Cemento Frontera">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Frontera</h3>
-                        <p>Cemento puzolánico Frontera GU.</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Necesito%20cotizar%20Cemento%20Frontera%20Puzol%C3%A1nico.%20%C2%BFMe%20ayudan%20con%20los%20precios%20por%20mayor%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="calamina-galvanizada" data-unit="planchas" data-category="calamina">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Calamina Normal.svg" alt="Calamina Galvanizada Grande">
-                    </div>
-                    <div class="product-info">
-                        <h3>Calamina Galvanizada Grande</h3>
-                        <p>Plancha galvanizada de gran formato para techado.</p>
-                        <p class="product-spec">Espesores de 0,20, 0,22, 0,25 y 0,30 mm, según disponibilidad</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Necesito%20cotizar%20Calamina%20Galvanizada%20gran%20formato%20para%20un%20techado.%20%C2%BFQu%C3%A9%20espesores%20tienen%20en%20stock%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="ladrillos" data-unit="unidades" data-category="construccion">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Ladrillos.svg" alt="Ladrillos">
-                    </div>
-                    <div class="product-info">
-                        <h3>Ladrillos</h3>
-                        <p>Ladrillos de alta resistencia ideales para todo tipo de proyectos de construcción</p>
-                        <p class="product-spec">Tipo y presentación a confirmar</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Estoy%20interesado%20en%20cotizar%20Ladrillos%20de%20alta%20resistencia.%20%C2%BFMe%20podr%C3%ADan%20dar%20informaci%C3%B3n%20sobre%20los%20tipos%20que%20manejan%20y%20precios%20por%20millar%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="tubos-pvc" data-unit="tubos" data-category="pvc">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Tubos.svg" alt="Tubos PVC">
-                    </div>
-                    <div class="product-info">
-                        <h3>Tubos PVC</h3>
-                        <p>Tubos de PVC ideales para sistemas de tubería en construcciones</p>
-                        <p class="product-spec">Diámetro y uso a confirmar</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Requiero%20cotizar%20Tubos%20PVC%20para%20instalaciones.%20%C2%BFMe%20pueden%20enviar%20su%20lista%20de%20precios%20y%20di%C3%A1metros%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="pasta-mural" data-unit="baldes" data-category="pintura">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/pasta-mural-referencial.webp" alt="Imagen referencial de un balde de pasta mural">
-                    </div>
-                    <div class="product-info">
-                        <h3>Pasta Mural</h3>
-                        <p>Pasta mural de alta cobertura para acabados interiores lisos y profesionales</p>
-                        <p class="product-spec">Presentación por balde a confirmar. Imagen referencial.</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Quisiera%20cotizar%20Pasta%20Mural%20para%20unos%20acabados%20interiores.%20%C2%BFMe%20podr%C3%ADan%20brindar%20el%20precio%20por%20balde%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="yura-anti-salitre" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Yura Celeste.svg" alt="Cemento Yura Anti-Salitre">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Yura Anti-Salitre</h3>
-                        <p>Cemento Yura Anti-Salitre Ultra Impermeabilidad</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Necesito%20cotizar%20Cemento%20Yura%20Anti-Salitre%20para%20proteger%20mi%20construcci%C3%B3n%20de%20la%20humedad.%20%C2%BFTienen%20stock%20disponible%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="yura-max" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Yura Azul.svg" alt="Cemento Yura Max">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Yura Max</h3>
-                        <p>Cemento Yura Max Máxima Durabilidad</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20equipo%20Rodrix%20Steel!%20%F0%9F%91%8B%20Requiero%20Cemento%20Yura%20Max%20para%20garantizar%20la%20m%C3%A1xima%20durabilidad%20en%20mi%20proyecto.%20%C2%BFMe%20ayudan%20con%20una%20cotizaci%C3%B3n%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="yura-pro" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Yura Rojo.svg" alt="Cemento Yura Pro">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Yura Pro</h3>
-                        <p>Cemento Yura Pro Alta Resistencia Inicial</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Quisiera%20saber%20el%20precio%20del%20Cemento%20Yura%20Pro%20(Alta%20resistencia).%20%C2%BFHacen%20env%C3%ADos%20a%20obra%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="cemento-rumi" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Rumi.svg" alt="Cemento Rumi Max">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Rumi</h3>
-                        <p>Cemento Rumi Alta Durabilidad</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Estoy%20interesado%20en%20cotizar%20Cemento%20Rumi.%20%C2%BFMe%20podr%C3%ADan%20dar%20informaci%C3%B3n%20sobre%20precios%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="yura-acabados" data-unit="bolsas" data-category="cemento">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Cemento Yura Naranja.svg" alt="Cemento Yura Acabados">
-                    </div>
-                    <div class="product-info">
-                        <h3>Cemento Yura Acabados</h3>
-                        <p>Cemento Yura Acabados excelentes</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Estoy%20buscando%20Cemento%20Yura%20Acabados%20para%20el%20tarrajeo%20de%20mi%20obra.%20%C2%BFQu%C3%A9%20precio%20manejan%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="alambron" data-unit="rollos" data-category="acero">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Alambron de Acero.svg" alt="Alambrón y Alambres">
-                    </div>
-                    <div class="product-info">
-                        <h3>Alambrón de Acero</h3>
-                        <p>Alambrón y alambres de acero para construcción y soldadura</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Necesito%20cotizar%20Alambr%C3%B3n%20y%20alambres%20de%20acero%20para%20mis%20trabajos%20de%20construcci%C3%B3n.%20%C2%BFMe%20env%C3%ADan%20los%20precios%20actualizados%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="alambres-clavos" data-unit="kg" data-category="construccion">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Clavos y Alambre.svg" alt="Alambres y Clavos">
-                    </div>
-                    <div class="product-info">
-                        <h3>Alambres y Clavos</h3>
-                        <p>Encuentra alambres y clavos diseñados para todo tipo de proyectos</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Quisiera%20cotizar%20alambres%20y%20clavos%20para%20un%20proyecto.%20%C2%BFMe%20podr%C3%ADan%20ayudar%20con%20los%20precios%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="tecnopor" data-unit="planchas" data-category="construccion">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Tecnopor.svg" alt="Tecnopor">
-                    </div>
-                    <div class="product-info">
-                        <h3>Tecnopor</h3>
-                        <p>Tecnopor poliestireno, material ligero, resistente y aislante</p>
-                        <p class="product-spec">Grosor y dimensiones a confirmar</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Necesito%20Tecnopor%20para%20aislamiento%20en%20mi%20obra.%20%C2%BFQu%C3%A9%20medidas%20tienen%20y%20cu%C3%A1l%20es%20el%20precio%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="separadores" data-unit="unidades" data-category="construccion">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Separadores.svg" alt="Separadores de concreto">
-                    </div>
-                    <div class="product-info">
-                        <h3>Separadores de Concreto</h3>
-                        <p>Separadores de concreto para garantizar el recubrimiento correcto del acero en estructuras
-                        </p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Estoy%20buscando%20Separadores%20de%20concreto%20para%20recubrimiento%20de%20acero.%20%C2%BFTienen%20disponibilidad%20y%20cu%C3%A1l%20es%20el%20precio%20por%20cantidad%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="calamina-roja" data-unit="planchas" data-category="calamina">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Calamina Roja.svg" alt="Calamina Roja Grande y Chica">
-                    </div>
-                    <div class="product-info">
-                        <h3>Calamina Roja Grande y Chica</h3>
-                        <p>Calamina de color rojo en presentación grande y chica, ideal para techos y cobertizos</p>
-                        <p class="product-spec">Presentación grande o chica</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Estoy%20interesado%20en%20cotizar%20Calamina%20Roja.%20%C2%BFMe%20podr%C3%ADan%20indicar%20el%20precio%20de%20las%20presentaciones%20grande%20y%20chica%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="calamina-azul" data-unit="planchas" data-category="calamina">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Calamina Azul.svg" alt="Calamina Azul Grande y Chica">
-                    </div>
-                    <div class="product-info">
-                        <h3>Calamina Azul Grande y Chica</h3>
-                        <p>Calamina de color azul en presentación grande y chica para todo tipo de estructuras</p>
-                        <p class="product-spec">Presentación grande o chica</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Necesito%20informaci%C3%B3n%20y%20precios%20sobre%20la%20Calamina%20Azul.%20%C2%BFTienen%20disponibilidad%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="calamina-transparente" data-unit="planchas" data-category="calamina">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Calamina Transpa.svg" alt="Calamina Transparente">
-                    </div>
-                    <div class="product-info">
-                        <h3>Calamina Transparente</h3>
-                        <p>Calamina transparente para techos con iluminación natural, resistente a la intemperie</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Me%20gustar%C3%ADa%20cotizar%20Calamina%20Transparente%20para%20techos%20con%20iluminaci%C3%B3n%20natural.%20%C2%BFMe%20brindan%20detalles%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="imprimante" data-unit="envases" data-category="pintura">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Imprimante Transparente.svg" alt="Imprimante Transparente">
-                    </div>
-                    <div class="product-info">
-                        <h3>Imprimante marca FRANJA</h3>
-                        <p>Imprimante FRANJA de alta adherencia para preparación de superficies antes del pintado</p>
-                        <a href="https://wa.me/51949832668?text=Hola!%20%F0%9F%91%8B%20Estoy%20interesado%20en%20el%20Imprimante%20FRANJA.%20%C2%BFQu%C3%A9%20presentaciones%20tienen%20y%20a%20qu%C3%A9%20precio%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-
-                <article class="product-card" data-product="rodillos-brochas" data-unit="unidades" data-category="pintura">
-                    <div class="product-image">
-                        <img loading="lazy" decoding="async" src="images/Rodilla Brocha etc.svg" alt="Rodillos y Brochas">
-                    </div>
-                    <div class="product-info">
-                        <h3>Rodillos y Brochas</h3>
-                        <p>Rodillos y brochas de alta calidad para pintura de interiores y exteriores</p>
-                        <a href="https://wa.me/51949832668?text=Hola%20equipo!%20%F0%9F%91%8B%20Necesito%20cotizar%20rodillos%20y%20brochas%20para%20trabajos%20de%20pintura.%20%C2%BFTienen%20disponibilidad%3F"
-                            target="_blank" rel="noopener" class="btn btn-cart">
-                            <i class="fab fa-whatsapp"></i>
-                            COTIZAR
-                        </a>
-                    </div>
-                </article>
-            </div>
+            <div class="products-grid" id="products-grid"></div>
+            <p id="catalog-state" role="status" aria-live="polite">Cargando catálogo…</p>
+            <button type="button" class="btn btn-catalog" id="catalog-retry" hidden>Reintentar</button>
+            <noscript><p>Consulta las fichas de los materiales o <a href="https://wa.me/51949832668">envía tu lista por WhatsApp</a>.</p><ul id="catalog-links"></ul></noscript>
             <div class="catalog-more"><button type="button" id="catalog-more" class="btn btn-catalog" aria-controls="products-grid" hidden>Ver todos los productos</button></div>
         </div>
     </section>
@@ -437,37 +137,40 @@
     <section id="servicios" class="services">
         <div class="container">
             <div class="section-header">
-                <h2>Nuestros Servicios</h2>
-                <p>Más que una ferretería, somos tus aliados estratégicos en cada proyecto</p>
+                <h2>Servicios para tu obra</h2>
+                <p>Desde el corte de fierro a medida hasta la entrega de tus materiales.</p>
             </div>
+            <div class="services-layout">
+            <img class="service-photo" loading="lazy" decoding="async" src="/images/almacen-carga-800.webp" width="800" height="600" alt="Carga de materiales de construcción en el almacén de Rodrix Steel">
             <div class="services-grid">
                 <div class="service-card service-card-detailed">
-                    <div class="service-icon"><i class="fas fa-truck-loading"></i></div>
+                    <div class="service-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#truck-loading"></use></svg></div>
                     <h3>Entrega a Domicilio y Obra</h3>
                     <p>Logística propia con flota de camiones para Juliaca y ciudades del sur del Perú. Despachos
                         inmediatos y programados.</p>
                 </div>
                 <div class="service-card service-card-detailed">
-                    <div class="service-icon"><i class="fas fa-cut"></i></div>
+                    <div class="service-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#cut"></use></svg></div>
                     <h3>Corte y Doblado de Fierro</h3>
                     <p>Servicio personalizado bajo medida. Cortamos y doblamos fierro de construcción según las
                         especificaciones de tu proyecto.</p>
                 </div>
                 <div class="service-card service-card-detailed">
-                    <div class="service-icon"><i class="fab fa-whatsapp"></i></div>
+                    <div class="service-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg></div>
                     <h3>Cotizaciones Rápidas</h3>
                     <p>Atención inmediata vía WhatsApp. Envíanos tu lista de materiales y recibe tu cotización en
                         minutos.</p>
                 </div>
                 <div class="service-card service-card-detailed">
-                    <div class="service-icon"><i class="fas fa-hard-hat"></i></div>
+                    <div class="service-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#hard-hat"></use></svg></div>
                     <h3>Atención a Proyectos Grandes</h3>
                     <p>Suministro masivo para constructoras, licitaciones y obras municipales. Precios especiales por
                         volumen.</p>
                 </div>
             </div>
+            </div>
             <div class="services-cta">
-                <button type="button" class="btn btn-quote" data-open-quote data-volume><i class="fab fa-whatsapp" aria-hidden="true"></i> Cotizar por volumen</button>
+                <button type="button" class="btn btn-quote" data-open-quote data-volume><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg> Cotizar por volumen</button>
             </div>
         </div>
     </section>
@@ -476,37 +179,35 @@
     <section id="cotizar" class="quote-section">
         <div class="container">
             <div class="section-header">
-                <h2>¿CÓMO COTIZAR?</h2>
-                <p>Sigue estos sencillos pasos</p>
+                <h2>¿Cómo cotizar?</h2>
             </div>
             <div class="quote-steps-grid">
                 <div class="quote-step-card scroll-reveal">
                     <div class="step-number">1</div>
-                    <div class="step-icon"><i class="fab fa-whatsapp"></i></div>
-                    <h3>Envío de Requerimiento</h3>
-                    <p>Envía tu lista de materiales y ubicación para tu obra o almacén directamente a nuestro equipo
-                        comercial.</p>
+                    <div class="step-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg></div>
+                    <h3>Prepara tu pedido</h3>
+                    <p>Elige los materiales y las cantidades en el catálogo. Agrega la ubicación de tu obra o almacén y envía la lista por WhatsApp.</p>
                 </div>
 
                 <div class="quote-step-card scroll-reveal">
                     <div class="step-number">2</div>
-                    <div class="step-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-                    <h3>Evaluación de Cotización</h3>
+                    <div class="step-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#file-invoice-dollar"></use></svg></div>
+                    <h3>Revisa la cotización</h3>
                     <p>Revisa detalladamente la cotización con precios corporativos que nuestro equipo preparará para
                         ti.</p>
                 </div>
 
                 <div class="quote-step-card scroll-reveal">
                     <div class="step-number">3</div>
-                    <div class="step-icon"><i class="fas fa-truck-loading"></i></div>
-                    <h3>Confirmación y Entrega</h3>
+                    <div class="step-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#truck-loading"></use></svg></div>
+                    <h3>Confirma la entrega</h3>
                     <p>Confirma tu compra y recibe tu pedido de materiales directamente en tu obra o almacén con nuestra
                         flota.</p>
                 </div>
             </div>
 
             <div class="quote-cta scroll-reveal">
-                <button type="button" class="btn btn-quote" data-open-quote><i class="fab fa-whatsapp" aria-hidden="true"></i> Preparar mi cotización</button>
+                <button type="button" class="btn btn-quote" data-open-quote><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg> Preparar mi cotización</button>
             </div>
         </div>
     </section>
@@ -515,8 +216,8 @@
     <section id="nosotros" class="about">
         <div class="container">
             <div class="section-header">
-                <h2>NOSOTROS</h2>
-                <p>15 años construyendo confianza en el sur del Perú</p>
+                <h2>Conoce Rodrix Steel</h2>
+                <p>15 años construyendo confianza en el sur del Perú.</p>
             </div>
 
             <!-- Stats Counters -->
@@ -549,7 +250,7 @@
 
                     <div class="about-values">
                         <div class="value-card">
-                            <i class="fas fa-bullseye"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#bullseye"></use></svg>
                             <div>
                                 <h4>Misión</h4>
                                 <p>Brindar materiales de construcción de la más alta calidad con puntualidad y asesoría
@@ -557,7 +258,7 @@
                             </div>
                         </div>
                         <div class="value-card">
-                            <i class="fas fa-eye"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#eye"></use></svg>
                             <div>
                                 <h4>Visión</h4>
                                 <p>Consolidarnos como la ferretería líder en distribución de acero y materiales en todo
@@ -568,60 +269,65 @@
 
                     <div class="features">
                         <div class="feature">
-                            <i class="fas fa-check-circle"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#check-circle"></use></svg>
                             <span>Distribuidores autorizados de Aceros Arequipa, Cemento Yura y SiderPerú</span>
                         </div>
                         <div class="feature">
-                            <i class="fas fa-truck"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#truck"></use></svg>
                             <span>Flota propia de camiones para el sur del Perú</span>
                         </div>
                         <div class="feature">
-                            <i class="fas fa-handshake"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#handshake"></use></svg>
                             <span>Puntualidad, honestidad, calidad y compromiso</span>
                         </div>
                         <div class="feature">
-                            <i class="fas fa-tags"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#tags"></use></svg>
                             <span>Precios competitivos por mayor y menor</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="about-slider-container">
-                    <div class="about-slider">
+                    <div class="about-slider" id="about-gallery">
                         <img loading="lazy" decoding="async" src="images/equipo-rodrix.webp" alt="Equipo Rodrix Steel"
-                            class="about-slide active" style="object-fit: contain; background: white;">
+                            class="about-slide active">
                         <img loading="lazy" decoding="async" src="images/almacen-carga-800.webp" alt="Camión y acero en el almacén de Rodrix Steel" class="about-slide">
                         <img loading="lazy" decoding="async" src="images/fachada-rodrix.webp" alt="Fachada de Rodrix Steel" class="about-slide">
                         <img loading="lazy" decoding="async" src="images/materiales-rodrix.webp" alt="Materiales Rodrix Steel" class="about-slide">
                         <img loading="lazy" decoding="async" src="images/despacho-rodrix.webp" alt="Carga de acero en un camión de Rodrix Steel" class="about-slide">
                         <img loading="lazy" decoding="async" src="images/almacen-rodrix.webp" alt="Almacén Rodrix Steel" class="about-slide">
                     </div>
-                    <div class="social-links about-socials"
-                        style="justify-content: center; margin-top: 2rem; width: 100%;">
-                        <a href="https://www.facebook.com/RodrixSteel/" target="_blank" rel="noopener" aria-label="Facebook"><i
-                                class="fab fa-facebook"></i></a>
+                    <div class="gallery-bar">
+                        <p id="about-caption" aria-live="polite">Equipo Rodrix Steel</p>
+                        <div class="gallery-controls">
+                            <button type="button" data-gallery-prev aria-controls="about-gallery" aria-label="Foto anterior">←</button>
+                            <button type="button" data-gallery-next aria-controls="about-gallery" aria-label="Foto siguiente">→</button>
+                        </div>
+                    </div>
+                    <div class="social-links about-socials">
+                        <a href="https://www.facebook.com/RodrixSteel/" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#facebook"></use></svg></a>
                         <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Deseo%20hacer%20una%20consulta."
-                            target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                        <a href="https://www.tiktok.com/@rodrix.steel" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                            target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg></a>
+                        <a href="https://www.tiktok.com/@rodrix.steel" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#tiktok"></use></svg></a>
                     </div>
                 </div>
             </div>
 
             <!-- Brands Carousel -->
             <div class="brands-section">
-                <h3>Distribuidores autorizados de las mejores marcas</h3>
+                <h3>Marcas que distribuimos</h3>
                 <div class="brands-carousel-container">
                     <div class="brands-carousel" id="brands-carousel">
-                        <div class="brand-item"><img src="images/marca1.svg" alt="Marca 1"></div>
-                        <div class="brand-item"><img src="images/marca2.svg" alt="Marca 2"></div>
-                        <div class="brand-item"><img src="images/marca3.svg" alt="Marca 3"></div>
-                        <div class="brand-item"><img src="images/marca4.svg" alt="Marca 4"></div>
-                        <div class="brand-item"><img src="images/marca5.svg" alt="Marca 5"></div>
-                        <div class="brand-item"><img src="images/marca6.svg" alt="Marca 6"></div>
-                        <div class="brand-item"><img src="images/marca7.svg" alt="Marca 7"></div>
-                        <div class="brand-item"><img src="images/marca8.svg" alt="Marca 8"></div>
-                        <div class="brand-item"><img src="images/marca9.svg" alt="Marca 9"></div>
-                        <div class="brand-item"><img src="images/marca10.svg" alt="Marca 10"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca1.webp" alt="Aceros Arequipa"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca2.webp" alt="Tream Perú"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca3.webp" alt="Cemento Rumi"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca4.webp" alt="ArcelorMittal"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca5.webp" alt="Cemento Yura"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca6.webp" alt="Prodac"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca7.webp" alt="SiderPerú"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca8.webp" alt="Koplast"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca9.webp" alt="JR Steel Company"></div>
+                        <div class="brand-item"><img loading="lazy" src="/images/marca10.webp" alt="Plastisur"></div>
                     </div>
                 </div>
             </div>
@@ -632,16 +338,16 @@
     <section id="ubicanos" class="contact">
         <div class="container">
             <div class="section-header">
-                <h2>UBÍCANOS</h2>
-                <p>Estamos aquí para ayudarte con tu proyecto</p>
+                <h2>Visítanos en San Miguel</h2>
+                <p>Encuentra nuestra tienda y coordina tu pedido con el equipo de Rodrix Steel.</p>
             </div>
 
             <div class="contact-content">
                 <div class="contact-info">
                     <div class="location-section">
-                        <h3>SAN MIGUEL</h3>
+                        <h3>Tienda San Miguel</h3>
                         <div class="contact-item">
-                            <i class="fas fa-map-marker-alt"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#map-marker-alt"></use></svg>
                             <div>
                                 <h4>Dirección</h4>
                                 <p>Av. 3 de octubre Nº 400-420<br>SAN MIGUEL, Puno, Perú</p>
@@ -649,7 +355,7 @@
                             </div>
                         </div>
                         <div class="contact-item">
-                            <i class="fas fa-phone"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#phone"></use></svg>
                             <div>
                                 <h4>Teléfonos</h4>
                                 <p><a href="tel:+51906090809">+51 906090809</a><br><a href="tel:+51939445122">+51 939445122</a><br><a href="tel:+51998883834">+51 998883834</a><br><a href="tel:+51949832668">+51 949832668</a></p>
@@ -658,9 +364,9 @@
                     </div>
 
                     <div class="location-section">
-                        <h3>ATENCIÓN AL CLIENTE</h3>
+                        <h3>Atención al cliente</h3>
                         <div class="contact-item">
-                            <i class="fas fa-envelope"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#envelope"></use></svg>
                             <div>
                                 <h4>Email</h4>
                                 <p><a href="mailto:rodrixsteelsac@gmail.com">rodrixsteelsac@gmail.com</a></p>
@@ -668,7 +374,7 @@
                         </div>
 
                         <div class="contact-item">
-                            <i class="fas fa-clock"></i>
+                            <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#clock"></use></svg>
                             <div>
                                 <h4>Horarios</h4>
                                 <p>Lunes a Sábado:<br>7:30 AM - 6:00 PM</p>
@@ -678,11 +384,14 @@
                 </div>
 
                 <div class="map-section">
-                    <iframe title="Mapa de la tienda Rodrix Steel en San Miguel"
-                        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d-15.4779112,-70.1340276!2d-70.1340276!3d-15.4779112!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9167f3ee91e787e9:0x18c507b24de7e679!2sRODRIX+STEEL+S.A.C+FERRETERIA+DISTRIBUIDORA!5e0!3m2!1sen!2spe"
-                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade">
-                    </iframe>
+                    <img loading="lazy" decoding="async" src="/images/fachada-rodrix.webp" alt="Fachada de la tienda Rodrix Steel en San Miguel">
+                    <div class="map-actions">
+                    <button class="btn btn-primary" type="button" id="show-store-map" aria-controls="store-map" aria-expanded="false">Ver mapa aquí</button>
+                    <a class="btn map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Rodrix%20Steel%20San%20Miguel%20Puno" target="_blank" rel="noopener">
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#map-marker-alt"></use></svg> Ver en Google Maps
+                    </a>
+                    </div>
+                    <iframe hidden id="store-map" title="Ubicación de Rodrix Steel en San Miguel" referrerpolicy="strict-origin-when-cross-origin" data-src="https://www.google.com/maps?q=Rodrix%20Steel%20Av.%203%20de%20Octubre%20400-420%20San%20Miguel%20Puno&amp;output=embed"></iframe>
                 </div>
             </div>
         </div>
@@ -692,14 +401,13 @@
     <section id="faq" class="faq-section">
         <div class="container">
             <div class="section-header">
-                <h2>PREGUNTAS FRECUENTES</h2>
-                <p>Resolvemos tus dudas más comunes</p>
+                <h2>Preguntas frecuentes</h2>
             </div>
             <div class="faq-grid">
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Hacen envíos a otras ciudades?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Sí, realizamos despachos a diversas ciudades del sur del Perú: Puno, Cusco, Arequipa,
@@ -710,7 +418,7 @@
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Emiten factura electrónica?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Sí, emitimos boleta y factura electrónica con todos los requisitos de ley.</p>
@@ -719,7 +427,7 @@
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Cuál es el tiempo de entrega?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Despachos inmediatos en Juliaca. Para otras provincias del sur, los envíos son programados
@@ -729,7 +437,7 @@
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Son distribuidores autorizados?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Sí, somos distribuidores autorizados de Aceros Arequipa, Cemento Yura y SiderPerú. Todos
@@ -739,7 +447,7 @@
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Ofrecen servicio de corte y doblado de fierro?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Sí, contamos con servicio personalizado de corte y doblado de fierro bajo medida según las
@@ -749,7 +457,7 @@
                 <div class="faq-item">
                     <button class="faq-question" aria-expanded="false">
                         <span>¿Cuál es el horario de atención?</span>
-                        <i class="fas fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#chevron-down"></use></svg>
                     </button>
                     <div class="faq-answer">
                         <p>Nuestro horario de atención es de Lunes a Sábado de 7:30 AM a 6:00 PM. También puedes
@@ -785,7 +493,7 @@
                     <pre id="quote-message"></pre>
                 </details>
                 <p id="quote-error" role="alert" hidden></p>
-                <button type="submit" class="btn btn-quote"><i class="fab fa-whatsapp" aria-hidden="true"></i> Abrir WhatsApp</button>
+                <button type="submit" class="btn btn-quote"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg> Abrir WhatsApp</button>
             </form>
         </div>
     </dialog>
@@ -793,7 +501,7 @@
     <!-- WhatsApp Float Button -->
     <a href="https://wa.me/51949832668?text=Hola,%20tengo%20una%20consulta%20sobre%20sus%20productos"
         class="whatsapp-float" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">
-        <i class="fab fa-whatsapp"></i>
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg>
     </a>
 
     <!-- Footer -->
@@ -802,17 +510,15 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <div class="footer-logo">
-                        <img src="images/Rodrix-LOGO.svg" alt="Rodrix Steel Logo" class="footer-logo-img">
+                        <img loading="lazy" src="/images/Rodrix-LOGO.webp" width="190" height="65" alt="Rodrix Steel" class="footer-logo-img">
                         <h3>RODRIX STEEL S.A.C.</h3>
                     </div>
                     <p>Distribuidores autorizados de materiales de construcción con 15 años de experiencia. Solidez que
                         construye confianza en Juliaca y todo el sur del Perú.</p>
                     <div class="social-links">
-                        <a href="https://www.facebook.com/RodrixSteel/" target="_blank" rel="noopener" aria-label="Facebook"><i
-                                class="fab fa-facebook"></i></a>
-                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Vengo%20de%20su%20p%C3%A1gina%20web%20y%20me%20gustar%C3%ADa%20cotizar%20algunos%20materiales.%20%C2%BFMe%20pueden%20ayudar%3F" target="_blank" rel="noopener" aria-label="WhatsApp"><i
-                                class="fab fa-whatsapp"></i></a>
-                        <a href="https://www.tiktok.com/@rodrix.steel" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://www.facebook.com/RodrixSteel/" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#facebook"></use></svg></a>
+                        <a href="https://wa.me/51949832668?text=Hola%20Rodrix%20Steel!%20%F0%9F%91%8B%20Vengo%20de%20su%20p%C3%A1gina%20web%20y%20me%20gustar%C3%ADa%20cotizar%20algunos%20materiales.%20%C2%BFMe%20pueden%20ayudar%3F" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#whatsapp"></use></svg></a>
+                        <a href="https://www.tiktok.com/@rodrix.steel" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#tiktok"></use></svg></a>
                     </div>
                 </div>
                 <div class="footer-section">
@@ -829,12 +535,12 @@
                 <div class="footer-section">
                     <h4>Contacto SAN MIGUEL</h4>
                     <ul>
-                        <li><i class="fas fa-map-marker-alt"></i> Av. 3 de octubre Nº 400-420</li>
-                        <li><i class="fas fa-phone"></i> <a href="tel:+51906090809">+51 906090809</a></li>
-                        <li><i class="fas fa-phone"></i> <a href="tel:+51939445122">+51 939445122</a></li>
-                        <li><i class="fas fa-phone"></i> <a href="tel:+51998883834">+51 998883834</a></li>
-                        <li><i class="fas fa-phone"></i> <a href="tel:+51949832668">+51 949832668</a></li>
-                        <li><i class="fas fa-envelope"></i> <a href="mailto:rodrixsteelsac@gmail.com">rodrixsteelsac@gmail.com</a></li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#map-marker-alt"></use></svg> Av. 3 de octubre Nº 400-420</li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#phone"></use></svg> <a href="tel:+51906090809">+51 906090809</a></li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#phone"></use></svg> <a href="tel:+51939445122">+51 939445122</a></li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#phone"></use></svg> <a href="tel:+51998883834">+51 998883834</a></li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#phone"></use></svg> <a href="tel:+51949832668">+51 949832668</a></li>
+                        <li><svg class="icon" aria-hidden="true" focusable="false"><use href="/images/iconos.svg#envelope"></use></svg> <a href="mailto:rodrixsteelsac@gmail.com">rodrixsteelsac@gmail.com</a></li>
                     </ul>
                 </div>
             </div>

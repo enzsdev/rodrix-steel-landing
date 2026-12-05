@@ -12,6 +12,10 @@ const navigation = [...document.querySelectorAll('[data-view]')];
 let signedUser;
 let removeTarget;
 let photoUrl;
+let saving = false;
+let dirty = false;
+const money = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+const searchText = value => value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
 
 function node(tag, text, className) {
     const item = document.createElement(tag);
@@ -27,19 +31,41 @@ function inform(id, text = '') {
 }
 
 async function api(path, payload) {
-    const response = await fetch('/api/admin/' + path, payload === undefined ? {} : {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-        if (response.status === 401 && path !== 'login') showAccess();
-        throw new Error(data.error);
+    let response;
+    try {
+        response = await fetch('/api/admin/' + path, payload === undefined ? {} : {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+    } catch {
+        throw new Error('Se perdió la conexión. Revisa tu conexión e inténtalo otra vez.');
     }
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+        if (response.status === 401 && path !== 'login') {
+            showAccess();
+            inform('access-error', 'Tu sesión ha terminado. Ingresa de nuevo para continuar.');
+        }
+        throw Object.assign(new Error(data?.error || 'El panel no pudo completar la operación. Vuelve a intentarlo.'), { status: response.status });
+    }
+    if (data === null) throw new Error('El panel no está disponible. Vuelve a intentarlo.');
     return data;
 }
 
 function showAccess() {
     signedUser = null;
+    dirty = false;
+    selected = null;
+    products = [];
+    form.reset();
+    updateMedia();
+    get('editor').hidden = true;
+    listing.replaceChildren();
+    get('user-list').replaceChildren();
+    get('search').value = '';
+    get('filter-state').value = '';
+    get('password-form').reset();
+    get('user-form').reset();
+    for (const id of ['account-message', 'users-message', 'access-error', 'editor-message']) inform(id);
     get('access').hidden = false;
     get('admin-layout').hidden = true;
     get('user-dialog').close();
@@ -55,6 +81,7 @@ async function openDashboard(user) {
     get('access').hidden = true;
     get('admin-layout').hidden = false;
     get('signed-user').textContent = user.username;
+    get('password-form').elements.username.defaultValue = user.username;
     get('signed-role').textContent = roles[user.role];
     get('account-initials').textContent = user.username.slice(0, 2).toUpperCase();
     document.querySelector('[data-view=users]').hidden = user.role !== 'superadmin';
@@ -70,7 +97,10 @@ function showView(view, focus = true) {
         if (active) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
     }
-    if (focus) get(view).querySelector('h1').focus();
+    if (focus) {
+        const title = view === 'dashboard' && !get('editor').hidden ? get('editor-title') : get(view).querySelector('h1');
+        title.focus();
+    }
 }
 
 function pill(label, state) {
@@ -80,13 +110,13 @@ function pill(label, state) {
 }
 
 function renderList() {
-    const query = get('search').value.trim().toLocaleLowerCase('es');
+    const query = searchText(get('search').value.trim());
     const state = get('filter-state').value;
-    const visible = products.filter(product => (!state || product.state === state)
-        && (product.name + ' ' + product.brand).toLocaleLowerCase('es').includes(query));
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(new Date());
     const active = product => product.state === 'published' && product.promotion.enabled &&
         today >= product.promotion.start && today <= product.promotion.end;
+    const visible = products.filter(product => (!state || (state === 'promotion' ? active(product) : product.state === state))
+        && searchText(product.name + ' ' + product.brand).includes(query));
     get('summary-published').textContent = products.filter(product => product.state === 'published').length;
     get('summary-draft').textContent = products.filter(product => product.state === 'draft').length;
     get('summary-promotions').textContent = products.filter(active).length;
@@ -106,6 +136,11 @@ function renderList() {
         }
         const description = node('div');
         description.append(node('strong', product.name), node('small', categories[product.category]));
+        const hasOffer = active(product);
+        const amount = hasOffer ? product.promotion.price : product.price;
+        const priceText = product.priceMode === 'quote' || amount == null ? 'A cotizar'
+            : (product.priceMode === 'from' ? 'Desde ' : '') + money.format(amount / 100);
+        const price = node('span', priceText, 'row-price');
         const badges = node('span', '', 'row-status');
         badges.append(pill(states[product.state], product.state));
         if (product.promotion.enabled) {
@@ -114,7 +149,9 @@ function renderList() {
                 : product.state === 'published' ? 'Promoción activa' : 'Promoción sin publicar';
             badges.append(pill(label, active(product) ? 'promotion' : 'draft'));
         }
-        button.append(photo, description, badges);
+        const arrow = node('span', '', 'row-arrow');
+        arrow.setAttribute('aria-hidden', 'true');
+        button.append(photo, description, price, badges, arrow);
         button.addEventListener('click', () => openEditor(product));
         item.append(button);
         listing.append(item);
@@ -125,9 +162,12 @@ function updatePriceFields() {
     const hasPrice = field('priceMode').value !== 'quote';
     get('base-price').hidden = !hasPrice;
     field('price').required = hasPrice;
+    field('price').disabled = !hasPrice;
     const enabled = field('promoEnabled').checked;
     get('promotion-settings').hidden = !enabled;
     ['promoPrice', 'promoStart', 'promoEnd'].forEach(name => { field(name).required = enabled; });
+    for (const name of ['promoLabel', 'promoPrice', 'promoStart', 'promoEnd']) field(name).disabled = !enabled;
+    field('promoEnd').min = field('promoStart').value;
     const price = field('price').valueAsNumber;
     const promo = field('promoPrice').valueAsNumber;
     get('discount-hint').textContent = enabled && field('priceMode').value !== 'fixed'
@@ -147,11 +187,16 @@ function updateMedia() {
 }
 
 function openEditor(product = null, clone = false) {
+    if (saving) return;
+    dirty = false;
     selected = clone ? null : product;
+    get('reload-product').hidden = true;
     form.reset();
     inform('editor-message');
     get('editor').hidden = false;
     get('editor-title').textContent = selected ? 'Editar producto' : 'Nuevo producto';
+    get('editor-subtitle').textContent = selected ? selected.name : 'Prepara la ficha y elige cuándo publicarla.';
+    get('save-state').textContent = '';
     get('duplicate').hidden = !selected;
     for (const key of ['name', 'unit', 'brand', 'description', 'spec', 'category', 'state', 'priceMode']) {
         if (product?.[key]) field(key).value = product[key];
@@ -178,9 +223,8 @@ function openEditor(product = null, clone = false) {
     get('editor-title').focus();
 }
 
-function upload(name, mb) {
-    const file = field(name).files[0];
-    if (!file) return null;
+function upload(file, mb) {
+    if (!file?.size) return null;
     if (file.size > mb * 1024 * 1024) throw new Error('El archivo debe pesar hasta ' + mb + ' MB.');
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -208,60 +252,103 @@ access.addEventListener('submit', async event => {
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
-    const button = get('save-product');
-    button.disabled = true;
+    if (saving) return;
+    const values = new FormData(form);
+    const payload = Object.fromEntries(values);
+    payload.id = selected?.id;
+    if (selected) payload.revision = selected.revision ?? 0;
+    payload.removeImage = values.has('removeImage');
+    payload.removePdf = values.has('removePdf');
+    payload.promotion = {
+        enabled: values.has('promoEnabled'), label: field('promoLabel').value,
+        price: field('promoPrice').value, start: field('promoStart').value, end: field('promoEnd').value,
+    };
+    setSaving(true);
     inform('editor-message');
     try {
-        const payload = Object.fromEntries(new FormData(form));
-        const [image, pdf] = await Promise.all([upload('image', 3), upload('pdf', 5)]);
-        const { product } = await api('products', {
-            ...payload, id: selected?.id, image, pdf,
-            removeImage: field('removeImage').checked, removePdf: field('removePdf').checked,
-            promotion: {
-                enabled: field('promoEnabled').checked, label: payload.promoLabel,
-                price: payload.promoPrice, start: payload.promoStart, end: payload.promoEnd,
-            },
-        });
+        const [image, pdf] = await Promise.all([upload(values.get('image'), 3), upload(values.get('pdf'), 5)]);
+        const { product } = await api('products', { ...payload, image, pdf });
         const index = products.findIndex(item => item.id === product.id);
         if (index === -1) products.push(product);
         else products[index] = product;
+        setSaving(false);
         openEditor(product);
         inform('editor-message', product.state === 'published' ? 'Guardado. El producto está publicado en el catálogo.' : 'Producto guardado como ' + states[product.state].toLowerCase() + '.');
     } catch (error) {
         inform('editor-message', error.message);
+        get('reload-product').hidden = error.status !== 409;
+        get('editor-message').scrollIntoView({ block: 'center' });
     } finally {
-        button.disabled = false;
+        setSaving(false);
     }
+});
+
+function setSaving(value) {
+    saving = value;
+    form.setAttribute('aria-busy', String(saving));
+    const controls = [...form.querySelectorAll('fieldset'), ...navigation,
+        ...['save-product', 'close-editor', 'duplicate', 'logout', 'new-product'].map(get)];
+    for (const control of controls) control.disabled = saving;
+    get('save-product').textContent = saving ? 'Guardando…' : 'Guardar producto';
+}
+
+function canDiscard() {
+    return !saving && (!dirty || window.confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?'));
+}
+get('reload-product').addEventListener('click', async () => {
+    if (!canDiscard() || !selected) return;
+    const id = selected.id;
+    setSaving(true);
+    try {
+        const result = await api('products');
+        products = result.products;
+        const latest = products.find(product => product.id === id);
+        setSaving(false);
+        if (latest) openEditor(latest);
+    } catch (error) {
+        inform('editor-message', error.message);
+    } finally {
+        setSaving(false);
+    }
+});
+window.addEventListener('beforeunload', event => {
+    if (dirty || saving) { event.preventDefault(); event.returnValue = true; }
 });
 
 get('new-product').addEventListener('click', () => openEditor());
 get('close-editor').addEventListener('click', () => {
+    if (!canDiscard()) return;
+    dirty = false;
     selected = null;
+    form.reset();
+    updateMedia();
     get('editor').hidden = true;
     renderList();
     get('new-product').focus();
 });
-get('duplicate').addEventListener('click', () => openEditor(selected, true));
+get('duplicate').addEventListener('click', () => {
+    if (canDiscard()) openEditor(selected, true);
+});
 get('search').addEventListener('input', renderList);
 get('filter-state').addEventListener('change', renderList);
-form.addEventListener('input', updatePriceFields);
+form.addEventListener('input', () => {
+    dirty = true;
+    get('save-state').textContent = 'Cambios sin guardar';
+    updatePriceFields();
+});
 field('image').addEventListener('change', updateMedia);
 field('removeImage').addEventListener('change', updateMedia);
 get('logout').addEventListener('click', async () => {
+    if (!canDiscard()) return;
     try {
         await api('logout', {});
-        form.reset();
-        selected = null;
-        products = [];
-        get('editor').hidden = true;
-        listing.replaceChildren();
-        get('user-list').replaceChildren();
-        get('password-form').reset();
-        for (const id of ['account-message', 'users-message', 'access-error', 'notice']) inform(id);
         showAccess();
         access.elements.username.focus();
     } catch (error) {
-        inform('notice', error.message);
+        if (signedUser) {
+            get('connection').hidden = false;
+            inform('notice', error.message);
+        }
     }
 });
 
@@ -383,11 +470,19 @@ get('password-form').addEventListener('submit', async event => {
     }
 });
 
-try {
-    const session = await api('session');
-    categories = session.categories;
-    if (session.user) await openDashboard(session.user);
-    else showAccess();
-} catch {
-    inform('notice', 'No se pudo conectar al panel. Inicia la vista previa con el servidor local de catálogo.');
+async function connect() {
+    get('retry').hidden = true;
+    inform('notice', 'Conectando con el panel…');
+    try {
+        const session = await api('session');
+        categories = session.categories;
+        if (session.user) await openDashboard(session.user);
+        else showAccess();
+        get('connection').hidden = true;
+    } catch {
+        inform('notice', 'No se pudo conectar con el catálogo.');
+        get('retry').hidden = false;
+    }
 }
+get('retry').addEventListener('click', connect);
+connect();

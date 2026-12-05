@@ -30,7 +30,12 @@ function publicCard(product) {
     }
 
     const content = node('div', '', 'product-info');
-    content.append(node('h3', product.name));
+    const heading = node('h3');
+    heading.tabIndex = -1;
+    const link = node('a', product.name, 'product-link');
+    link.href = '/productos/' + encodeURIComponent(product.id);
+    heading.append(link);
+    content.append(heading);
     if (product.brand) content.append(node('p', product.brand, 'product-spec'));
     content.append(node('p', product.description));
     if (product.spec) content.append(node('p', product.spec, 'product-spec'));
@@ -57,17 +62,17 @@ function publicCard(product) {
     return card;
 }
 
-export async function loadCatalog() {
-    let products;
-    try {
-        const response = await fetch('/api/catalog', { signal: AbortSignal.timeout(3000) });
-        if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) return new Map();
-        ({ products } = await response.json());
-        if (!Array.isArray(products)) return new Map();
-    } catch {
-        return new Map();
+export async function fetchCatalog() {
+    const response = await fetch('/api/catalog', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) {
+        throw new Error('Catálogo no disponible.');
     }
+    const { products } = await response.json();
+    if (!Array.isArray(products)) throw new Error('Catálogo no disponible.');
+    return products;
+}
+
+export function renderCatalog(products) {
     const featured = [...products].sort((a, b) => Number(Boolean(b.promotion)) - Number(Boolean(a.promotion)));
     document.querySelector('#products-grid').replaceChildren(...featured.map(publicCard));
-    return new Map(products.map(product => [product.id, product]));
 }
