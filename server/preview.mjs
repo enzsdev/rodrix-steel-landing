@@ -5,6 +5,7 @@ import { extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { categories, currentPromotion, limaDate, parseStoredProduct, seedProducts, validateProduct } from './catalog.mjs';
 import { openUsers } from './users.mjs';
+import { fileMime } from './uploads.mjs';
 import { homePage, missingPage, officialOrigin, productPage, siteMap } from './pages.mjs';
 
 const development = process.argv.includes('--dev');
@@ -135,14 +136,7 @@ function decodeUpload(file, type) {
     const data = Buffer.from(file.base64, 'base64');
     const limit = (type === 'pdf' ? 5 : 3) * 1024 * 1024;
     if (!data.length || data.length > limit) failure(400, type === 'pdf' ? 'La ficha debe pesar hasta 5 MB.' : 'La imagen debe pesar hasta 3 MB.');
-    const ascii = (start, end) => data.toString('ascii', start, end);
-    const pdf = type === 'pdf';
-    let mime;
-    if (pdf && ascii(0, 5) === '%PDF-') mime = 'application/pdf';
-    if (!pdf && data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') mime = 'image/png';
-    if (!pdf && data.subarray(0, 3).toString('hex') === 'ffd8ff') mime = 'image/jpeg';
-    if (!pdf && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') mime = 'image/webp';
-    if (!mime) failure(400, pdf ? 'La ficha debe ser un PDF.' : 'Selecciona una imagen JPG, PNG o WebP.');
+    const mime = fileMime(data, type);
     const id = randomUUID();
     return { id, data, mime, url: '/media/' + id };
 }

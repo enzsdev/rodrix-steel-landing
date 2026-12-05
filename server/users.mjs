@@ -11,9 +11,23 @@ export function validUsername(value) {
 const dummySalt = randomBytes(16).toString('hex');
 const dummyHash = randomBytes(64);
 
-function hashPassword(password) {
+export function hashPassword(password) {
     const salt = randomBytes(16).toString('hex');
     return { salt, hash: scryptSync(password, salt, 64).toString('hex') };
+}
+
+export function matchesPassword(user, password) {
+    if (typeof password !== 'string' || password.length > 128) return false;
+    const guess = scryptSync(password, user?.salt ?? dummySalt, 64);
+    return timingSafeEqual(guess, user ? Buffer.from(user.hash, 'hex') : dummyHash) && Boolean(user);
+}
+
+export function validateUser(username, password, role, minimum = 12) {
+    if (!validUsername(username)) reject(400, 'Usa de 3 a 32 caracteres con letras, números, puntos, guiones o guiones bajos.');
+    if (!['superadmin', 'editor'].includes(role)) reject(400, 'Selecciona un rol válido.');
+    if (typeof password !== 'string' || password.length < minimum || password.length > 128) {
+        reject(400, 'Usa una contraseña de ' + minimum + ' a 128 caracteres.');
+    }
 }
 
 export function openUsers(db) {
@@ -57,17 +71,11 @@ export function openUsers(db) {
     }
 
     function matches(user, password) {
-        if (typeof password !== 'string' || password.length > 128) return false;
-        const guess = scryptSync(password, user?.salt ?? dummySalt, 64);
-        return timingSafeEqual(guess, user ? Buffer.from(user.hash, 'hex') : dummyHash) && Boolean(user);
+        return matchesPassword(user, password);
     }
 
     function create(username, password, role, minimum = 12) {
-        if (!validUsername(username)) reject(400, 'Usa de 3 a 32 caracteres con letras, números, puntos, guiones o guiones bajos.');
-        if (!['superadmin', 'editor'].includes(role)) reject(400, 'Selecciona un rol válido.');
-        if (typeof password !== 'string' || password.length < minimum || password.length > 128) {
-            reject(400, 'Usa una contraseña de ' + minimum + ' a 128 caracteres.');
-        }
+        validateUser(username, password, role, minimum);
         const id = randomUUID();
         const { salt, hash } = hashPassword(password);
         if (!add.run(id, username, role, salt, hash, new Date().toISOString()).changes) reject(409, 'Ese nombre de usuario ya existe.');

@@ -1,0 +1,6 @@
+.git
+.rodrix
+.env*
+node_modules
+test
+.playwright-cli

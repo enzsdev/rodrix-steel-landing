@@ -14,6 +14,7 @@ let removeTarget;
 let photoUrl;
 let saving = false;
 let dirty = false;
+let uploadMode;
 const money = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
 const searchText = value => value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
 
@@ -223,15 +224,25 @@ function openEditor(product = null, clone = false) {
     get('editor-title').focus();
 }
 
-function upload(file, mb) {
+async function upload(file, mb) {
     if (!file?.size) return null;
     if (file.size > mb * 1024 * 1024) throw new Error('El archivo debe pesar hasta ' + mb + ' MB.');
-    return new Promise((resolve, reject) => {
+    const content = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve({ base64: String(reader.result).split(',')[1] });
         reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
         reader.readAsDataURL(file);
     });
+    if (uploadMode !== 'chunks') return content;
+    const { id } = await api('uploads', { kind: mb === 5 ? 'pdf' : 'image', size: file.size });
+    const charactersPerChunk = 512 * 1024;
+    for (let offset = 0; offset < content.base64.length; offset += charactersPerChunk) {
+        await api('uploads', {
+            id, part: offset / charactersPerChunk,
+            base64: content.base64.slice(offset, offset + charactersPerChunk),
+        });
+    }
+    return { uploadId: id };
 }
 
 access.addEventListener('submit', async event => {
@@ -475,6 +486,7 @@ async function connect() {
     inform('notice', 'Conectando con el panel…');
     try {
         const session = await api('session');
+        uploadMode = session.uploadMode;
         categories = session.categories;
         if (session.user) await openDashboard(session.user);
         else showAccess();

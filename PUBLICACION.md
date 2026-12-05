@@ -1,5 +1,19 @@
 # Publicar el catálogo de Rodrix Steel
 
+## Vercel
+
+El proyecto `enzsdevs-projects/rodrix-steel-landing` publica la rama `master`. La configuración `vercel.json` sirve los archivos estáticos de `dist` y dirige catálogo, sesiones, archivos y fichas públicas a `api/index.mjs`.
+
+El backend usa la base Turso `rodrix-catalogo`, plan Starter gratuito, en `iad1`. Vercel proporciona `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` como variables privadas del servidor. Las cuentas, sesiones y archivos del catálogo se conservan en esa base. Las cargas de archivos se envían en fragmentos y las descargas grandes se transmiten como respuesta continua.
+
+La migración inicial se ejecuta con `node --env-file=.env.local server/migrate-to-cloud.mjs`, después de vincular el proyecto y recuperar sus variables de desarrollo. Se conservan los hashes de las contraseñas y los identificadores de productos. El marcador de migración impide que una segunda ejecución sobrescriba cambios posteriores.
+
+Para revisar una publicación con las variables de producción antes de asociarla al dominio, usa `vercel deploy --prod --skip-domain`, verifica catálogo y panel y después ejecuta `vercel promote` con la URL verificada.
+
+Los datos de la vista local y de Turso evolucionan de forma independiente después de la migración. La copia creada por `npm run backup` corresponde a la base SQLite local. Para la base publicada utiliza las funciones de copia y restauración de Turso.
+
+## Servidor local
+
 La web, el panel y la API se sirven desde un único proceso Node con SQLite. Las fotografías y fichas subidas, los productos y las cuentas se guardan en `catalog.sqlite`. El directorio `dist` por sí solo contiene únicamente la interfaz.
 
 ## Vista local

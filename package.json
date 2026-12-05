@@ -12,7 +12,7 @@
     "preview": "npm run build && npm run preview:local",
     "preview:local": "node server/preview.mjs",
     "start": "node server/preview.mjs",
-    "test": "npm run build && node --test test/catalogo.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
     "backup": "node server/backup.mjs"
   },
   "repository": {
@@ -29,5 +29,8 @@
   "homepage": "https://github.com/enzsdev/rodrix-steel-landing#readme",
   "devDependencies": {
     "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }

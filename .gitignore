@@ -43,3 +43,4 @@ build/
 
 # Datos locales del panel
 .rodrix/
+.vercel
