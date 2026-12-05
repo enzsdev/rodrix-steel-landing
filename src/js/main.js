@@ -1,6 +1,7 @@
 import '../css/main.css';
 import '../css/preview.css';
-import './quotation.js';
+import { loadCatalog } from './catalog.js';
+import { initQuotation } from './quotation.js';
 
 const menuButton = document.querySelector('#mobile-menu');
 const menu = document.querySelector('#nav-menu');
@@ -39,43 +40,49 @@ window.addEventListener('scroll', updateNavigation, { passive: true });
 window.addEventListener('resize', updateNavigation);
 updateNavigation();
 
-const filters = [...document.querySelectorAll('.category-btn')];
-const cards = [...document.querySelectorAll('.product-card')];
-const showAll = document.querySelector('#catalog-more');
-const catalogCount = document.querySelector('#catalog-count');
-const featuredCount = 6;
-let category = 'all';
-let expanded = false;
+async function initCatalog() {
+    const publicProducts = await loadCatalog();
+    initQuotation(publicProducts);
+    const filters = [...document.querySelectorAll('.category-btn')];
+    const cards = [...document.querySelectorAll('.product-card')];
+    const showAll = document.querySelector('#catalog-more');
+    const catalogCount = document.querySelector('#catalog-count');
+    const featuredCount = 6;
+    let category = 'all';
+    let expanded = false;
 
-function updateCatalog() {
-    const matches = cards.filter(card => category === 'all' || card.dataset.category === category);
-    const visible = category === 'all' && !expanded ? matches.slice(0, featuredCount) : matches;
-    cards.forEach(card => { card.hidden = !visible.includes(card); });
+    function updateCatalog() {
+        const matches = cards.filter(card => category === 'all' || card.dataset.category === category);
+        const visible = category === 'all' && !expanded ? matches.slice(0, featuredCount) : matches;
+        cards.forEach(card => { card.hidden = !visible.includes(card); });
+        filters.forEach(button => {
+            const selected = button.dataset.category === category;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+        catalogCount.textContent = visible.length < matches.length
+            ? 'Mostrando ' + visible.length + ' de ' + matches.length + ' productos'
+            : visible.length + (visible.length === 1 ? ' producto' : ' productos');
+        showAll.hidden = category !== 'all' || expanded || matches.length <= featuredCount;
+    }
+
     filters.forEach(button => {
-        const selected = button.dataset.category === category;
-        button.classList.toggle('active', selected);
-        button.setAttribute('aria-pressed', String(selected));
+        button.addEventListener('click', () => {
+            category = button.dataset.category;
+            expanded = false;
+            updateCatalog();
+        });
     });
-    catalogCount.textContent = visible.length < matches.length
-        ? 'Mostrando ' + visible.length + ' de ' + matches.length + ' productos'
-        : visible.length + (visible.length === 1 ? ' producto' : ' productos');
-    showAll.hidden = category !== 'all' || expanded || matches.length <= featuredCount;
+    showAll.addEventListener('click', () => {
+        expanded = true;
+        updateCatalog();
+        cards[featuredCount].querySelector('h3').focus();
+    });
+    cards.forEach(card => { card.querySelector('h3').tabIndex = -1; });
+    updateCatalog();
 }
 
-filters.forEach(button => {
-    button.addEventListener('click', () => {
-        category = button.dataset.category;
-        expanded = false;
-        updateCatalog();
-    });
-});
-showAll.addEventListener('click', () => {
-    expanded = true;
-    updateCatalog();
-    cards[featuredCount].querySelector('h3').focus();
-});
-cards.forEach(card => { card.querySelector('h3').tabIndex = -1; });
-updateCatalog();
+initCatalog();
 
 const questions = [...document.querySelectorAll('.faq-question')];
 questions.forEach(button => {

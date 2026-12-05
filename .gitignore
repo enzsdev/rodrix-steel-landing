@@ -40,3 +40,6 @@ build/
 !.dev.vars.example
 .env*
 !.env.example
+
+# Datos locales del panel
+.rodrix/
