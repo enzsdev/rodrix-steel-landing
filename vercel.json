@@ -13,72 +13,55 @@
       "excludeFiles": ".rodrix/**"
     }
   },
-  "redirects": [
+  "routes": [
     {
-      "source": "/admin",
-      "destination": "/admin/",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/api/index"
+      "src": "/(?:index\\.html)?",
+      "dest": "/api/index"
     },
     {
-      "source": "/index.html",
-      "destination": "/api/index"
+      "src": "/(?:robots\\.txt|sitemap\\.xml)",
+      "dest": "/api/index"
     },
     {
-      "source": "/robots.txt",
-      "destination": "/api/index"
+      "src": "/api/(.*)",
+      "dest": "/api/index"
     },
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/index"
+      "src": "/productos/(.*)",
+      "dest": "/api/index"
     },
     {
-      "source": "/api/:path*",
-      "destination": "/api/index"
+      "src": "/media/(.*)",
+      "dest": "/api/index"
     },
     {
-      "source": "/productos/:path*",
-      "destination": "/api/index"
+      "src": "/admin",
+      "status": 308,
+      "headers": {
+        "Location": "/admin/"
+      }
     },
     {
-      "source": "/media/:path*",
-      "destination": "/api/index"
+      "src": "/admin/(.*)",
+      "headers": {
+        "X-Robots-Tag": "noindex",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+      },
+      "continue": true
     },
     {
-      "source": "/admin/",
-      "destination": "/admin/index.html"
-    }
-  ],
-  "headers": [
+      "src": "/admin/",
+      "dest": "/admin/index.html"
+    },
     {
-      "source": "/admin/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-        }
-      ]
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/api/index"
     }
   ]
 }
